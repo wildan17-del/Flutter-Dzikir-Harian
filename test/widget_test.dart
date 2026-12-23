@@ -1,16 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dzikir_harian/main.dart';
+import 'package:dzikir_harian/providers/auth_provider.dart';
+import 'package:dzikir_harian/screens/login_screen.dart';
+import 'package:dzikir_harian/screens/register_screen.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Halaman login tampil saat belum login', (tester) async {
+  testWidgets('Halaman konfigurasi tampil saat .env belum diisi',
+      (tester) async {
     await tester.pumpWidget(const DzikirApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Supabase belum dikonfigurasi'), findsOneWidget);
+  });
+
+  testWidgets('Halaman login tampil saat belum login', (tester) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>(
+        create: (_) => AuthProvider(),
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Masuk untuk melanjutkan'), findsOneWidget);
@@ -18,49 +35,36 @@ void main() {
     expect(find.text('Daftar'), findsOneWidget);
   });
 
-  testWidgets('Daftar → langsung masuk beranda', (tester) async {
-    await tester.pumpWidget(const DzikirApp());
+  testWidgets('Validasi login: email & password kosong', (tester) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>(
+        create: (_) => AuthProvider(),
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    // Buka layar daftar.
-    await tester.tap(find.text('Daftar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Daftar Akun'), findsOneWidget);
-
-    // Isi form daftar.
-    await tester.enterText(find.byType(TextField).at(0), 'wildan');
-    await tester.enterText(find.byType(TextField).at(1), '1234');
-    await tester.enterText(find.byType(TextField).at(2), '1234');
-    await tester.tap(find.text('Daftar').last);
-    await tester.pumpAndSettle();
-
-    // Beranda tampil: tidak lagi di layar login/daftar.
-    expect(find.text('Masuk untuk melanjutkan'), findsNothing);
-    expect(find.text('Daftar Akun'), findsNothing);
-
-    // Scroll ke bawah untuk lihat grid kategori.
-    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
-    await tester.pumpAndSettle();
-
-    // Grid kategori tampil.
-    expect(find.text('Dzikir Pagi'), findsOneWidget);
-    expect(find.text('Dzikir Petang'), findsOneWidget);
-    expect(find.text('Sesudah Sholat'), findsOneWidget);
-    expect(find.text('Dzikir Pilihan'), findsOneWidget);
+    expect(find.text('Email wajib diisi'), findsOneWidget);
+    expect(find.text('Password wajib diisi'), findsOneWidget);
   });
 
   testWidgets('Validasi form daftar: password tidak sama', (tester) async {
-    await tester.pumpWidget(const DzikirApp());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Daftar'));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>(
+        create: (_) => AuthProvider(),
+        child: const MaterialApp(home: RegisterScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'wildan');
-    await tester.enterText(find.byType(TextField).at(1), '1234');
-    await tester.enterText(find.byType(TextField).at(2), '5678');
-    await tester.tap(find.text('Daftar').last);
+    await tester.enterText(find.byType(TextField).at(1), 'wildan@email.com');
+    await tester.enterText(find.byType(TextField).at(2), '123456');
+    await tester.enterText(find.byType(TextField).at(3), '654321');
+    await tester.tap(find.widgetWithText(FilledButton, 'Daftar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Password tidak sama'), findsOneWidget);

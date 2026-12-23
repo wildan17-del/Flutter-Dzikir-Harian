@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/sync_service.dart';
+
 /// Pengaturan aplikasi: mode gelap, ukuran font Arab.
 class SettingsProvider extends ChangeNotifier {
   bool _modeGelap = false;
@@ -23,6 +25,7 @@ class SettingsProvider extends ChangeNotifier {
     _modeGelap = nilai;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('settings_dark', nilai);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -30,6 +33,7 @@ class SettingsProvider extends ChangeNotifier {
     _ukuranFontArab = nilai;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('settings_font_arab', nilai);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -37,6 +41,7 @@ class SettingsProvider extends ChangeNotifier {
     _getarAktif = nilai;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('settings_getar', nilai);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 }

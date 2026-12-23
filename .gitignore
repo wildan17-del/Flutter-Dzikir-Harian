@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Supabase credentials (isi lokal, jangan di-commit)
+.env
+

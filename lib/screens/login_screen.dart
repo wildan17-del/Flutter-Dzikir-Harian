@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'register_screen.dart';
 
-/// Layar login: username + password.
+/// Layar login: email + password (Supabase Auth).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -14,14 +14,14 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   bool _lihatPassword = false;
   bool _proses = false;
 
   @override
   void dispose() {
-    _usernameCtrl.dispose();
+    _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
   }
@@ -31,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _proses = true);
 
     final auth = context.read<AuthProvider>();
-    final error = await auth.login(_usernameCtrl.text, _passwordCtrl.text);
+    final error = await auth.login(_emailCtrl.text, _passwordCtrl.text);
 
     if (!mounted) return;
     setState(() => _proses = false);
@@ -93,18 +93,24 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // ---------- Username ----------
+                // ---------- Email ----------
                 TextFormField(
-                  controller: _usernameCtrl,
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                    labelText: 'Username',
-                    prefixIcon: Icon(Icons.person_outline),
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
                     border: OutlineInputBorder(),
                   ),
-                  textInputAction: TextInputAction.next,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Username wajib diisi';
+                    final email = v?.trim() ?? '';
+                    if (email.isEmpty) {
+                      return 'Email wajib diisi';
+                    }
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(email)) {
+                      return 'Format email tidak valid';
                     }
                     return null;
                   },

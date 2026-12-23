@@ -14,6 +14,34 @@ class LocalStorage {
   static const _kTargetPerDzikir = 'target_per_dzikir';
   static const _kDzikirKustom = 'dzikir_kustom';
 
+  /// Semua key data milik user yang disimpan lokal (untuk dibersihkan saat ganti akun/logout).
+  static const kunciDataUser = [
+    'progres_harian',
+    'streak',
+    'tanggal_terakhir',
+    'favorit',
+    'target_harian',
+    'target_per_dzikir',
+    'dzikir_kustom',
+    'achievements',
+    'total_dzikir',
+    'target_tercapai_count',
+    'settings_dark',
+    'settings_font_arab',
+    'settings_getar',
+    'auth_user',
+  ];
+
+  /// Hapus semua data user di perangkat ini (dipakai saat logout / ganti akun).
+  static Future<void> hapusDataUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in kunciDataUser) {
+      await prefs.remove(k);
+    }
+    await prefs.remove('auth_user_id');
+    await prefs.remove('sync_dirty');
+  }
+
   static String tanggalSekarang() {
     final now = DateTime.now();
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';

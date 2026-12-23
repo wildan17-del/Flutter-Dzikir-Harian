@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/badge.dart';
+import '../services/sync_service.dart';
 
 /// Provider achievement/badge + statistik total.
 class AchievementProvider extends ChangeNotifier {
@@ -30,6 +31,7 @@ class AchievementProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('total_dzikir', _totalDzikir);
     await _cekBadge();
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -39,6 +41,7 @@ class AchievementProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('target_tercapai_count', _targetTercapai);
     await _cekBadge();
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 

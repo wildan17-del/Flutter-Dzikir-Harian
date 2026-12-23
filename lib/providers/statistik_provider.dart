@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,9 +87,9 @@ class StatistikProvider extends ChangeNotifier {
 
   Map<String, dynamic> _safeDecode(String raw) {
     try {
-      final result = Map<String, dynamic>.from(
-          (raw as dynamic) is String ? {} : {});
-      return result;
+      final hasil = jsonDecode(raw);
+      if (hasil is Map<String, dynamic>) return hasil;
+      return {};
     } catch (_) {
       return {};
     }

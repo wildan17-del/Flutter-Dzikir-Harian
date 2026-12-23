@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/dzikir_data.dart';
 import '../models/dzikir.dart';
 import '../services/local_storage.dart';
+import '../services/sync_service.dart';
 
 /// State management aplikasi: progres harian, streak, favorit, target.
 class DzikirProvider extends ChangeNotifier {
@@ -87,6 +88,7 @@ class DzikirProvider extends ChangeNotifier {
     _favorit = await _storage.bacaFavorit();
     _targetPerDzikir = await _storage.bacaTargetPerDzikir();
     _dzikirKustom = await _storage.bacaDzikirKustom();
+    _undoStack.clear();
     _siap = true;
     notifyListeners();
   }
@@ -98,6 +100,7 @@ class DzikirProvider extends ChangeNotifier {
     _undoStack.add({'id': id, 'jumlah': sebelum});
     _streak = await _storage.perbaruiStreak();
     await _storage.simpanProgres(id, _progres[id]!);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -108,6 +111,7 @@ class DzikirProvider extends ChangeNotifier {
     _undoStack.add({'id': id, 'jumlah': sebelum});
     _streak = await _storage.perbaruiStreak();
     await _storage.simpanProgres(id, _progres[id]!);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -125,12 +129,14 @@ class DzikirProvider extends ChangeNotifier {
       _progres[id] = jumlah;
       await _storage.simpanProgres(id, jumlah);
     }
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
   Future<void> resetDzikir(String id) async {
     _progres.remove(id);
     await _storage.simpanProgres(id, 0);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -141,12 +147,14 @@ class DzikirProvider extends ChangeNotifier {
       _favorit.add(id);
     }
     await _storage.simpanFavorit(_favorit);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
   Future<void> setTargetHarian(int target) async {
     _targetHarian = target;
     await _storage.simpanTargetHarian(target);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -154,6 +162,7 @@ class DzikirProvider extends ChangeNotifier {
   Future<void> setTargetDzikir(String dzikirId, int target) async {
     _targetPerDzikir[dzikirId] = target;
     await _storage.simpanTargetPerDzikir(dzikirId, target);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -177,6 +186,7 @@ class DzikirProvider extends ChangeNotifier {
     );
     _dzikirKustom.add(dzikir);
     await _storage.simpanDzikirKustom(_dzikirKustom);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -186,6 +196,7 @@ class DzikirProvider extends ChangeNotifier {
     _favorit.remove(id);
     await _storage.simpanDzikirKustom(_dzikirKustom);
     await _storage.simpanFavorit(_favorit);
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 
@@ -194,6 +205,7 @@ class DzikirProvider extends ChangeNotifier {
     _progres = {};
     _streak = 0;
     _undoStack.clear();
+    SyncService.instance.jadwalkanDorong();
     notifyListeners();
   }
 }

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 
-/// Layar daftar: buat akun baru.
+/// Layar daftar: username, email, password (Supabase Auth).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -14,6 +14,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _konfirmasiCtrl = TextEditingController();
   bool _lihatPassword = false;
@@ -22,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _usernameCtrl.dispose();
+    _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _konfirmasiCtrl.dispose();
     super.dispose();
@@ -32,7 +34,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _proses = true);
 
     final auth = context.read<AuthProvider>();
-    final error = await auth.daftar(_usernameCtrl.text, _passwordCtrl.text);
+    final error = await auth.daftar(
+      _usernameCtrl.text,
+      _emailCtrl.text,
+      _passwordCtrl.text,
+    );
 
     if (!mounted) return;
     setState(() => _proses = false);
@@ -87,13 +93,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
+                // ---------- Email ----------
+                TextFormField(
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    helperText: 'Dipakai untuk login & verifikasi',
+                    prefixIcon: Icon(Icons.email_outlined),
+                    border: OutlineInputBorder(),
+                  ),
+                  textInputAction: TextInputAction.next,
+                  validator: (v) {
+                    final email = v?.trim() ?? '';
+                    if (email.isEmpty) {
+                      return 'Email wajib diisi';
+                    }
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(email)) {
+                      return 'Format email tidak valid';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
                 // ---------- Password ----------
                 TextFormField(
                   controller: _passwordCtrl,
                   obscureText: !_lihatPassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    helperText: 'Minimal 4 karakter',
+                    helperText: 'Minimal 6 karakter',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(_lihatPassword
@@ -106,8 +137,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (v) {
-                    if (v == null || v.length < 4) {
-                      return 'Password minimal 4 karakter';
+                    if (v == null || v.length < 6) {
+                      return 'Password minimal 6 karakter';
                     }
                     return null;
                   },

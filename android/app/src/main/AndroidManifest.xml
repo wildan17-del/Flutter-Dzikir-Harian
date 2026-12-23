@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Untuk koneksi ke Supabase -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="dzikir_harian"
         android:name="${applicationName}"

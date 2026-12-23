@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dzikir_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/sync_service.dart';
 import 'badge_screen.dart';
 import 'doa_screen.dart';
 import 'dzikir_kustom_screen.dart';
@@ -107,6 +108,24 @@ class PengaturanScreen extends StatelessWidget {
     if (konfirmasi == true && context.mounted) {
       await context.read<AuthProvider>().logout();
     }
+  }
+
+  Future<void> _sinkronkan(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Menyinkronkan ke cloud...')),
+    );
+    final sukses = await SyncService.instance.dorong();
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          sukses
+              ? 'Data berhasil disinkronkan ke cloud'
+              : 'Gagal sinkron. Periksa koneksi internet.',
+        ),
+      ),
+    );
   }
 
   void _buka(BuildContext context, Widget layar) {
@@ -275,6 +294,12 @@ class PengaturanScreen extends StatelessWidget {
                   style: TextStyle(
                       fontWeight: FontWeight.bold, color: Colors.teal),
                 ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.cloud_sync, color: Colors.blue),
+                title: const Text('Sinkronkan ke cloud'),
+                subtitle: const Text('Kirim data terbaru ke Supabase'),
+                onTap: () => _sinkronkan(context),
               ),
               ListTile(
                 leading:
